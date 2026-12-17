@@ -169,6 +169,7 @@
 - `feat: 添加外观设置、动态配色与数据导入导出`：v1.2.0 功能实现；
 - `docs: 更新 v1.2.0 文档、配色截图与 arm64 CI`：新版说明与截图；
 - `docs: 整理开源项目文档与发布流程`：补充 CHANGELOG、MIT LICENSE、Release 校验与 README 发布信息。
+- `ci: 修复 arm64 发布流程并升级 Actions 运行时`：使用 GitHub runner 预装 Android SDK，并升级到当前 Actions 主版本。
 
 `.gitignore` 排除了 `build/`、`dist/`、`.dart_tool/`、`android/local.properties`、签名文件（`*.jks` / `*.keystore` / `key.properties`）与环境变量文件；`.gitattributes` 统一源码行尾为 LF、图片 / 字体为二进制。**不要提交签名证书和密码。**
 
