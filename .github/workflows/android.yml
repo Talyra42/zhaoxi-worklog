@@ -15,8 +15,8 @@ jobs:
     name: Analyze & test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -38,26 +38,20 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK packages
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager \
-            "platforms;android-35" \
-            "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;28.2.13676358" \
-            "cmake;3.22.1"
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.2'
           channel: stable
           cache: true
+      - name: Install dependencies and show toolchain
+        run: |
+          flutter pub get
+          flutter doctor -v
       - name: Build arm64-only release APK
         run: >-
           flutter build apk --release
@@ -69,7 +63,7 @@ jobs:
              "zhaoxi-worklog-${GITHUB_REF_NAME}-arm64.apk"
           sha256sum "zhaoxi-worklog-${GITHUB_REF_NAME}-arm64.apk" > SHA256SUMS.txt
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: zhaoxi-worklog-${{ github.ref_name }}-arm64
           path: |
@@ -78,7 +72,7 @@ jobs:
           if-no-files-found: error
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             zhaoxi-worklog-${{ github.ref_name }}-arm64.apk
