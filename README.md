@@ -4,6 +4,10 @@
 
 一款本地优先的 Android 月度工时记录小工具，使用 Flutter 构建。上班时点一下开始，下班后点一下结束；月览页用热力日历和三项关键指标，把一个月的工作节奏看得清清楚楚；配色可以跟随系统壁纸，也可以在设置里换成自己喜欢的颜色。
 
+[![Android CI](https://github.com/Talyra42/zhaoxi-worklog/actions/workflows/android.yml/badge.svg)](https://github.com/Talyra42/zhaoxi-worklog/actions/workflows/android.yml)
+[![Latest release](https://img.shields.io/github/v/release/Talyra42/zhaoxi-worklog?label=release)](https://github.com/Talyra42/zhaoxi-worklog/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1D4B3D.svg)](LICENSE)
+
 <p>
   <img src="assets/icon/app_icon.png" width="104" alt="朝夕工时应用图标" />
 </p>
@@ -52,7 +56,12 @@
 
 ## 直接安装（仅 arm64）
 
-已构建好的安装包位于 [dist/zhaoxi-worklog-v1.2.0-arm64.apk](dist/zhaoxi-worklog-v1.2.0-arm64.apk)。
+在 [GitHub Releases](https://github.com/Talyra42/zhaoxi-worklog/releases/latest) 下载最新 arm64 APK：
+
+- [zhaoxi-worklog-v1.2.0-arm64.apk](https://github.com/Talyra42/zhaoxi-worklog/releases/download/v1.2.0/zhaoxi-worklog-v1.2.0-arm64.apk)
+- [SHA256SUMS.txt](https://github.com/Talyra42/zhaoxi-worklog/releases/download/v1.2.0/SHA256SUMS.txt)
+
+发布包由 GitHub Actions 从 `v1.2.0` 标签构建并自动生成校验文件；本仓库不提交二进制 APK。
 
 | 项目 | 值 |
 | --- | --- |
@@ -61,10 +70,10 @@
 | 包名 | `com.zhaoxi.worklog` |
 | 系统要求 | Android 7.0 及以上（minSdk 24，targetSdk 36）；仅 arm64-v8a 设备 |
 | 处理器架构 | **仅 arm64-v8a**（APK 内只有该 ABI 的 `.so`） |
-| APK 大小 | 18,817,454 字节（约 17.9 MB） |
-| SHA-256 | `7048A5C6D3D4BAF7B69C1019D93F407FCA752EBD738FFA987B0ACD1362FE5268` |
+| APK 大小 | 约 18 MB（本地 arm64 构建为 18,817,454 字节；CI 构建以实际附件为准） |
+| SHA-256 | 以 Release 附件中的 `SHA256SUMS.txt` 为准 |
 
-校验文件：[dist/SHA256SUMS.txt](dist/SHA256SUMS.txt)。相比全量包（50.7 MB），仅 arm64 的 APK 体积减少了约 65%。x86_64 模拟器无法安装此包，模拟器调试可运行 `flutter run -d emulator-5554` 让 Flutter 自动构建对应的测试包。
+相比全量包（50.7 MB），仅 arm64 的 APK 体积减少了约 65%。x86_64 模拟器无法安装此包，模拟器调试可运行 `flutter run -d emulator-5554` 让 Flutter 自动构建对应的测试包。
 
 安装或从旧版升级：
 
@@ -72,7 +81,7 @@
 2. 或连接开启 USB 调试的 arm64 手机后执行：
 
    ```powershell
-   adb install -r dist/zhaoxi-worklog-v1.2.0-arm64.apk
+   adb install -r zhaoxi-worklog-v1.2.0-arm64.apk
    ```
 
 > **签名说明**：此 APK 使用本地调试证书签名（v2 签名校验通过），适合个人侧载；它不是应用商店发布签名。若要上架或跨机器长期维护，请生成自己的发布密钥并用同一密钥签发后续版本。卸载应用或清除应用数据会删除应用内记录（请先在设置页导出备份）。
@@ -147,30 +156,35 @@
 
 **请注意**：应用内数据只在本机，不参与系统自动备份。卸载 / 清除应用数据或更换手机前，请先在设置页导出备份，再在新设备导入。备份文件本身不受应用管理，由用户自行保管；如果把它存到网盘，那是由系统文件选择器和你选择的服务完成的。
 
-## Git 与 GitHub
+## 项目仓库与发布流程
 
-仓库已经用 `main` 分支管理，当前提交历史按功能拆分：
+- GitHub 仓库：[Talyra42/zhaoxi-worklog](https://github.com/Talyra42/zhaoxi-worklog)（public）
+- 默认分支：`main`；当前发布标签：`v1.2.0`
+- 变更记录：[CHANGELOG.md](CHANGELOG.md)
+- 许可证：[MIT](LICENSE)（应用代码）；字体许可见下方
+
+提交历史按里程碑拆分：
 
 - `chore: 朝夕工时 v1.1.0 基线`：本地记录、月览与明暗主题稳定版；
 - `feat: 添加外观设置、动态配色与数据导入导出`：v1.2.0 功能实现；
-- `docs: 更新 v1.2.0 文档、配色截图与 arm64 CI`：新版说明、截图与 GitHub Actions。
+- `docs: 更新 v1.2.0 文档、配色截图与 arm64 CI`：新版说明与截图；
+- `docs: 整理开源项目文档与发布流程`：补充 CHANGELOG、MIT LICENSE、Release 校验与 README 发布信息。
 
 `.gitignore` 排除了 `build/`、`dist/`、`.dart_tool/`、`android/local.properties`、签名文件（`*.jks` / `*.keystore` / `key.properties`）与环境变量文件；`.gitattributes` 统一源码行尾为 LF、图片 / 字体为二进制。**不要提交签名证书和密码。**
 
-已提供 [.github/workflows/android.yml](.github/workflows/android.yml)：
+[.github/workflows/android.yml](.github/workflows/android.yml)：
 
 - push 到 `main` 或提交 PR：在 Ubuntu 上运行 `flutter analyze` 与全部测试；
-- 推送 `v*` 标签或手动触发 workflow：额外构建 `--split-per-abi --target-platform android-arm64` 的 arm64 APK，上传为构建产物；标签构建还会通过内置 `GITHUB_TOKEN` 创建 GitHub Release 并附上 APK。
+- 推送 `v*` 标签或手动触发 workflow：额外构建 `--split-per-abi --target-platform android-arm64` 的 arm64 APK 与 `SHA256SUMS.txt`，上传为构建产物；标签构建会通过内置 `GITHUB_TOKEN` 创建 GitHub Release 并附上 APK 和校验文件。
 
-推送到 GitHub 时：
+发布新版本：
 
-```powershell
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-git push -u origin main
-git push origin v1.2.0
-```
+1. 更新 `pubspec.yaml` 的版本号、`CHANGELOG.md` 和 README 中的版本信息；
+2. 提交到 `main`：`git commit -am "release: vX.Y.Z"`；
+3. 创建并推送标签：`git tag -a vX.Y.Z -m "朝夕工时 vX.Y.Z"`，`git push origin main vX.Y.Z`；
+4. 在 GitHub Actions 与 Releases 中确认测试、arm64 构建和附件都成功。
 
-仓库当前没有声明应用代码的开源许可证；公开前请按自己的意愿添加 `LICENSE`（字体许可见下方）。CI 中的 Flutter / Android SDK 版本与本机保持一致；如果 GitHub 托管 runner 的 SDK 源后续变化，按 CI 日志调整即可。
+正常的开发推送只需 `git push origin main`。CI 中的 Flutter / Android SDK 版本与本机保持一致；如果 GitHub 托管 runner 的 SDK 源后续变化，按 CI 日志调整即可。
 
 ## 开发
 
@@ -183,7 +197,7 @@ flutter test
 flutter build apk --release --split-per-abi --target-platform android-arm64
 ```
 
-arm64 产物位于 `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`；本项目交付副本位于 `dist/zhaoxi-worklog-v1.2.0-arm64.apk`。需要给 x86_64 模拟器做本地验收时，可临时构建测试包：
+arm64 产物位于 `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`，本地发布副本会复制到被 `.gitignore` 忽略的 `dist/`。需要给 x86_64 模拟器做本地验收时，可临时构建测试包：
 
 ```powershell
 flutter build apk --release --target-platform android-x64
