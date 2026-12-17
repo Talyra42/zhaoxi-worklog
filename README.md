@@ -70,8 +70,8 @@
 | 包名 | `com.zhaoxi.worklog` |
 | 系统要求 | Android 7.0 及以上（minSdk 24，targetSdk 36）；仅 arm64-v8a 设备 |
 | 处理器架构 | **仅 arm64-v8a**（APK 内只有该 ABI 的 `.so`） |
-| APK 大小 | 约 18 MB（本地 arm64 构建为 18,817,454 字节；CI 构建以实际附件为准） |
-| SHA-256 | 以 Release 附件中的 `SHA256SUMS.txt` 为准 |
+| APK 大小 | 18,817,454 字节（约 17.9 MB） |
+| SHA-256 | `75d934fc3e83dd7014e5142670348caa7c92074738ccbaf3d7049429d2554fa8`（与 Release 的 `SHA256SUMS.txt` 一致） |
 
 相比全量包（50.7 MB），仅 arm64 的 APK 体积减少了约 65%。x86_64 模拟器无法安装此包，模拟器调试可运行 `flutter run -d emulator-5554` 让 Flutter 自动构建对应的测试包。
 
@@ -161,15 +161,10 @@
 - GitHub 仓库：[Talyra42/zhaoxi-worklog](https://github.com/Talyra42/zhaoxi-worklog)（public）
 - 默认分支：`main`；当前发布标签：`v1.2.0`
 - 变更记录：[CHANGELOG.md](CHANGELOG.md)
+- v1.2.0 发布说明：[docs/releases/v1.2.0.md](docs/releases/v1.2.0.md)
 - 许可证：[MIT](LICENSE)（应用代码）；字体许可见下方
 
-提交历史按里程碑拆分：
-
-- `chore: 朝夕工时 v1.1.0 基线`：本地记录、月览与明暗主题稳定版；
-- `feat: 添加外观设置、动态配色与数据导入导出`：v1.2.0 功能实现；
-- `docs: 更新 v1.2.0 文档、配色截图与 arm64 CI`：新版说明与截图；
-- `docs: 整理开源项目文档与发布流程`：补充 CHANGELOG、MIT LICENSE、Release 校验与 README 发布信息。
-- `ci: 修复 arm64 发布流程并升级 Actions 运行时`：使用 GitHub runner 预装 Android SDK，并升级到当前 Actions 主版本。
+提交历史按里程碑整理：`chore` 基线（v1.1.0）、`feat` 功能实现、`docs` 文档 / 截图整理、`ci` 发布流程修复。完整历史见 [Commits](https://github.com/Talyra42/zhaoxi-worklog/commits/main)。
 
 `.gitignore` 排除了 `build/`、`dist/`、`.dart_tool/`、`android/local.properties`、签名文件（`*.jks` / `*.keystore` / `key.properties`）与环境变量文件；`.gitattributes` 统一源码行尾为 LF、图片 / 字体为二进制。**不要提交签名证书和密码。**
 
@@ -261,7 +256,7 @@ lib/
   - 备份编解码容错、正在进行的计时期末冻结、导入替换 / 回滚 / 取消 / 损坏文件、设置页完整操作流程；
   - 计时页、月览、月份选择、日详情、补记编辑、时间滚轮、透明导航、空月份与 320dp 窄屏布局。
 - 在 Android 模拟器（API 37、1080×2400）用 x86_64 测试构建实际走查：系统壁纸强调色生效、海蓝 / 玫红 / 深色切换与重启保留、系统文件选择器导出 JSON、清空数据后导入恢复、月览同步更新。
-- 交付 APK 用 `aapt2` / `apksigner` 核对：v1.2.0、versionCode 2003、**只包含 arm64-v8a 的四个 `.so`**、无网络权限、备份关闭、v2 签名有效。
+- 本地 arm64 包与 GitHub Release 附件均用 `aapt2` / `apksigner` 核对：v1.2.0、versionCode 2003、**只包含 arm64-v8a 的四个 `.so`**、无网络权限、备份关闭、v2 签名有效；Release 附件的 SHA-256 与 `SHA256SUMS.txt` 一致。
 
 ## 已知边界与后续可选项
 
