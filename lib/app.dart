@@ -2,16 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'data/backup_file_gateway.dart';
 import 'logic/app_theme_controller.dart';
 import 'logic/work_log_controller.dart';
 import 'screens/home_shell.dart';
 import 'theme/app_theme.dart';
 
 class WorkLogApp extends StatefulWidget {
-  const WorkLogApp({super.key, required this.controller, this.themeController});
+  const WorkLogApp({
+    super.key,
+    required this.controller,
+    this.themeController,
+    this.systemAccentColor,
+    this.backupGateway,
+  });
 
   final WorkLogController controller;
   final AppThemeController? themeController;
+
+  /// Android 12+ 的系统壁纸强调色；`null` 表示不可用，回退到松绿。
+  final Color? systemAccentColor;
+  final BackupFileGateway? backupGateway;
 
   @override
   State<WorkLogApp> createState() => _WorkLogAppState();
@@ -20,8 +31,11 @@ class WorkLogApp extends StatefulWidget {
 class _WorkLogAppState extends State<WorkLogApp> {
   late final AppThemeController _themeController =
       widget.themeController ?? AppThemeController();
-  late final ThemeData _lightTheme = AppTheme.light();
-  late final ThemeData _darkTheme = AppTheme.dark();
+  late final BackupFileGateway _backupGateway =
+      widget.backupGateway ?? const MethodChannelBackupFileGateway();
+  ThemeData? _lightTheme;
+  ThemeData? _darkTheme;
+  String? _themeCacheKey;
 
   @override
   void dispose() {
@@ -29,11 +43,34 @@ class _WorkLogAppState extends State<WorkLogApp> {
     super.dispose();
   }
 
+  void _updateThemeCache() {
+    final colorId = _themeController.colorId;
+    final seed = _themeController.resolveSeed(widget.systemAccentColor);
+    final staticPine = _themeController.usesStaticPinePalette(
+      widget.systemAccentColor,
+    );
+    final cacheKey = '$colorId:${seed.toARGB32()}:$staticPine';
+    if (_themeCacheKey == cacheKey) return;
+    _themeCacheKey = cacheKey;
+    if (staticPine) {
+      _lightTheme = AppTheme.light();
+      _darkTheme = AppTheme.dark();
+    } else {
+      _lightTheme = AppTheme.fromColors(
+        AppColors.fromSeed(seed, Brightness.light),
+      );
+      _darkTheme = AppTheme.fromColors(
+        AppColors.fromSeed(seed, Brightness.dark),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([widget.controller, _themeController]),
       builder: (context, _) {
+        _updateThemeCache();
         return MaterialApp(
           title: '朝夕工时',
           debugShowCheckedModeBanner: false,
@@ -61,7 +98,9 @@ class _WorkLogAppState extends State<WorkLogApp> {
               } else {
                 page = HomeShell(
                   controller: widget.controller,
-                  onToggleTheme: _themeController.toggle,
+                  themeController: _themeController,
+                  backupGateway: _backupGateway,
+                  systemAccentColor: widget.systemAccentColor,
                 );
               }
               return AnnotatedRegion<SystemUiOverlayStyle>(

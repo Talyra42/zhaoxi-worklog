@@ -3,20 +3,27 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/backup_file_gateway.dart';
+import '../logic/app_theme_controller.dart';
 import '../logic/work_log_controller.dart';
 import '../theme/app_theme.dart';
 import 'month_page.dart';
+import 'settings_page.dart';
 import 'timer_page.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
     required this.controller,
-    required this.onToggleTheme,
+    required this.themeController,
+    required this.backupGateway,
+    this.systemAccentColor,
   });
 
   final WorkLogController controller;
-  final ValueChanged<Brightness> onToggleTheme;
+  final AppThemeController themeController;
+  final BackupFileGateway backupGateway;
+  final Color? systemAccentColor;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -59,11 +66,17 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         children: [
           TimerPage(
             controller: widget.controller,
-            onToggleTheme: widget.onToggleTheme,
+            onToggleTheme: widget.themeController.toggle,
           ),
           MonthPage(
             controller: widget.controller,
-            onToggleTheme: widget.onToggleTheme,
+            onToggleTheme: widget.themeController.toggle,
+          ),
+          SettingsPage(
+            controller: widget.controller,
+            themeController: widget.themeController,
+            backupGateway: widget.backupGateway,
+            systemAccentColor: widget.systemAccentColor,
           ),
         ],
       ),
@@ -107,7 +120,7 @@ class _BottomNavigation extends StatelessWidget {
                     onTap: () => onSelected(0),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: _NavItem(
                     key: const Key('nav-month'),
@@ -117,6 +130,18 @@ class _BottomNavigation extends StatelessWidget {
                         : Icons.calendar_month_outlined,
                     selected: currentIndex == 1,
                     onTap: () => onSelected(1),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _NavItem(
+                    key: const Key('nav-settings'),
+                    label: '设置',
+                    icon: currentIndex == 2
+                        ? Icons.tune_rounded
+                        : Icons.tune_outlined,
+                    selected: currentIndex == 2,
+                    onTap: () => onSelected(2),
                   ),
                 ),
               ],
@@ -186,23 +211,26 @@ class _NavItem extends StatelessWidget {
                 onTap: onTap,
                 borderRadius: radius,
                 child: Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(icon, size: 20, color: foreground),
-                      const SizedBox(width: 7),
-                      Text(
-                        label,
-                        style: TextStyle(
-                          fontFamily: 'Outfit',
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: foreground,
-                          height: 1.2,
-                          letterSpacing: 0.3,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icon, size: 20, color: foreground),
+                        const SizedBox(width: 6),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontFamily: 'Outfit',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: foreground,
+                            height: 1.2,
+                            letterSpacing: 0.2,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

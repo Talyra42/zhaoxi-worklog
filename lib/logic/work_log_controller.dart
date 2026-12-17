@@ -174,6 +174,65 @@ class WorkLogController extends ChangeNotifier {
     ]);
   }
 
+  /// 生成导出用的完整记录：已完成记录，加上截至 [at] 被冻结的进行中计时。
+  ///
+  /// 只读取状态，不修改本机正在运行的计时。
+  List<WorkSession> backupSessionsAt(DateTime at) {
+    final result = <WorkSession>[..._sessions];
+    final activeSnapshot = _active;
+    if (activeSnapshot != null) {
+      final end = at.isAfter(activeSnapshot.start) ? at : activeSnapshot.start;
+      if (end.isAfter(activeSnapshot.start)) {
+        result.add(
+          WorkSession(
+            id: activeSnapshot.id,
+            start: activeSnapshot.start,
+            end: end,
+          ),
+        );
+      }
+    }
+    result.sort(_compareSessions);
+    return result;
+  }
+
+  /// 用导入的备份替换当前全部记录（包括正在进行的计时）。
+  Future<void> importSessions(Iterable<WorkSession> sessions) async {
+    _ensureWritable();
+    final next = <WorkSession>[];
+    final ids = <String>{};
+    for (final session in sessions) {
+      if (!ids.add(session.id)) {
+        throw const WorkLogValidationException('备份中有重复或无效的记录标识');
+      }
+      if (session.end.isBefore(session.start)) {
+        throw const WorkLogValidationException('备份中有结束时间早于开始时间的记录');
+      }
+      next.add(session);
+    }
+    next.sort(_compareSessions);
+
+    final previousSessions = _sessions;
+    final previousActive = _active;
+    _busy = true;
+    _sessions = next;
+    _active = null;
+    _armTicker();
+    _notifySafely();
+    try {
+      await _persist();
+    } catch (_) {
+      _sessions = previousSessions;
+      _active = previousActive;
+      _busy = false;
+      _armTicker();
+      _notifySafely();
+      rethrow;
+    }
+    _busy = false;
+    _notifySafely();
+  }
+
   /// 应用进入后台时暂停秒级重绘，回到前台后立刻按真实时间恢复。
   void setAppActive(bool isActive) {
     if (_appIsActive == isActive) return;
